@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
+    ],
+
+    'seed' => [
+        'admin_email' => env('ADMIN_EMAIL', 'admin@example.com'),
+        'admin_password' => env('ADMIN_PASSWORD'),
+        'demo' => env('SEED_DEMO', false),
+    ],
+
 ];

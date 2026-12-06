@@ -2,48 +2,60 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    public const ROLES = ['admin', 'hr', 'manager', 'employee'];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    protected $fillable = ['name', 'email', 'password', 'role', 'is_active'];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    protected $casts = ['password' => 'hashed', 'is_active' => 'boolean'];
+
+    public function employee()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasOne(Employee::class);
+    }
+
+    public function isHr(): bool
+    {
+        return in_array($this->role, ['admin', 'hr'], true);
+    }
+
+    public function employeeId(): ?int
+    {
+        return $this->employee?->id;
+    }
+
+    /** Employee ids this user may see. null means everyone. */
+    public function visibleEmployeeIds(): ?array
+    {
+        if ($this->isHr()) {
+            return null;
+        }
+        $own = $this->employeeId();
+        if (! $own) {
+            return [];
+        }
+
+        return $this->role === 'manager'
+            ? Employee::where('manager_id', $own)->pluck('id')->push($own)->all()
+            : [$own];
+    }
+
+    /** May approve things for this employee (never for oneself, except admin). */
+    public function canDecideFor(int $employeeId): bool
+    {
+        if ($this->role === 'admin') {
+            return true;
+        }
+        if ($employeeId === $this->employeeId()) {
+            return false;
+        }
+
+        return $this->role === 'hr'
+            || ($this->role === 'manager' && Employee::whereKey($employeeId)->where('manager_id', $this->employeeId())->exists());
     }
 }

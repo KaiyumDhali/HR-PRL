@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/public/app
+/database/*.sqlite
+/frontend/node_modules

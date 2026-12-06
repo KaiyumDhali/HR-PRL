@@ -1,0 +1,95 @@
+<?php
+
+use App\Http\Controllers\AiController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DecisionController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+Route::middleware('token')->group(function () {
+    Route::get('me', [AuthController::class, 'me']);
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::post('password', [AuthController::class, 'password'])->middleware('throttle:10,1');
+    Route::get('dashboard', [DashboardController::class, 'index']);
+
+    Route::get('employees', [EmployeeController::class, 'index']);
+    Route::get('employees/{employee}', [EmployeeController::class, 'show']);
+
+    Route::get('attendance', [AttendanceController::class, 'index']);
+    Route::get('attendance/today', [AttendanceController::class, 'today']);
+    Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
+    Route::post('attendance/check-out', [AttendanceController::class, 'checkOut']);
+
+    Route::get('leaves', [LeaveController::class, 'index']);
+    Route::get('leaves/balances', [LeaveController::class, 'balances']);
+    Route::post('leaves', [LeaveController::class, 'store']);
+    Route::post('leaves/{leave}/decide', [LeaveController::class, 'decide']);
+    Route::post('leaves/{leave}/cancel', [LeaveController::class, 'cancel']);
+
+    Route::post('expenses/{expense}/decide', [DecisionController::class, 'expense']);
+    Route::post('loans/{loan}/decide', [DecisionController::class, 'loan']);
+
+    Route::get('payslips', [PayrollController::class, 'payslips']);
+    Route::get('payslips/{payslip}', [PayrollController::class, 'payslip']);
+
+    Route::get('documents', [DocumentController::class, 'index']);
+    Route::get('documents/{id}/download', [DocumentController::class, 'download'])->whereNumber('id');
+
+    Route::get('reports/attendance', [DashboardController::class, 'attendanceReport']);
+
+    Route::get('ai/status', [AiController::class, 'status']);
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::post('ai/chat', [AiController::class, 'chat']);
+        Route::post('ai/actions/{id}/confirm', [AiController::class, 'confirm']);
+        Route::post('ai/reviews/{review}/draft', [AiController::class, 'draftReview'])->middleware('role:admin,hr,manager');
+        Route::post('ai/candidates/{candidate}/screen', [AiController::class, 'screenCandidate'])->middleware('role:admin,hr');
+    });
+
+    Route::middleware('role:admin,hr')->group(function () {
+        Route::post('employees', [EmployeeController::class, 'store']);
+        Route::put('employees/{employee}', [EmployeeController::class, 'update']);
+
+        Route::post('attendance', [AttendanceController::class, 'save']);
+        Route::post('attendance/mark-absent', [AttendanceController::class, 'markAbsent']);
+        Route::post('attendance/import', [AttendanceController::class, 'import']);
+        Route::delete('attendance/{attendance}', [AttendanceController::class, 'destroy']);
+
+        Route::get('payroll', [PayrollController::class, 'index']);
+        Route::post('payroll/generate', [PayrollController::class, 'generate']);
+        Route::get('payroll/{run}', [PayrollController::class, 'show']);
+        Route::get('payroll/{run}/export', [PayrollController::class, 'export']);
+        Route::post('payroll/{run}/approve', [PayrollController::class, 'approve']);
+        Route::post('payroll/{run}/pay', [PayrollController::class, 'pay']);
+        Route::delete('payroll/{run}', [PayrollController::class, 'destroy']);
+
+        Route::post('documents', [DocumentController::class, 'store']);
+        Route::delete('documents/{document}', [DocumentController::class, 'destroy']);
+
+        Route::get('reports/headcount', [DashboardController::class, 'headcountReport']);
+        Route::get('reports/payroll', [DashboardController::class, 'payrollReport']);
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::get('users', [UserController::class, 'index']);
+        Route::post('users', [UserController::class, 'store']);
+        Route::put('users/{user}', [UserController::class, 'update']);
+        Route::get('settings', [DashboardController::class, 'settings']);
+        Route::put('settings', [DashboardController::class, 'saveSettings']);
+        Route::get('audit-logs', [DashboardController::class, 'auditLogs']);
+    });
+
+    // Generic CRUD; must stay last so it does not shadow the routes above.
+    Route::get('{resource}', [ResourceController::class, 'index']);
+    Route::post('{resource}', [ResourceController::class, 'store']);
+    Route::put('{resource}/{id}', [ResourceController::class, 'update'])->whereNumber('id');
+    Route::delete('{resource}/{id}', [ResourceController::class, 'destroy'])->whereNumber('id');
+});
