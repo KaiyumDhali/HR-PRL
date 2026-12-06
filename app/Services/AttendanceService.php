@@ -16,27 +16,33 @@ class AttendanceService
         $row->fill($data);
 
         $shift = $employee->shift;
-        $late = $worked = $overtime = 0;
+        $late = $worked = $overtime = $early = 0;
 
         if (in_array($row->status, ['absent', 'leave'], true)) {
             $row->check_in = $row->check_out = null;
         }
         if ($row->check_in && $shift) {
             $diff = $this->minutes($row->check_in) - $this->minutes($shift->start_time);
-            $late = $diff > $shift->grace_minutes ? $diff : 0;
+            $late = $diff > $shift->grace_minutes && ! $row->late_excused ? $diff : 0;
         }
         if ($row->check_in && $row->check_out) {
             // A check-out earlier than check-in means the shift crossed midnight.
             $worked = ($this->minutes($row->check_out) - $this->minutes($row->check_in) + 1440) % 1440;
             if ($shift) {
+                $worked = max(0, $worked - min($shift->break_minutes, $worked));
+                $overnight = $this->minutes($shift->end_time) < $this->minutes($shift->start_time);
+                if (! $overnight && ! $row->early_excused && $this->minutes($row->check_out) < $this->minutes($shift->end_time)) {
+                    $early = $this->minutes($shift->end_time) - $this->minutes($row->check_out);
+                }
                 $length = ($this->minutes($shift->end_time) - $this->minutes($shift->start_time) + 1440) % 1440;
-                $overtime = max(0, $worked - $length);
+                $overtime = max(0, $worked - max(0, $length - $shift->break_minutes));
                 $overtime = $overtime >= 30 ? $overtime : 0;
             }
         }
         if (in_array($row->status, [null, 'present', 'late'], true)) {
             $row->status = $late > 0 ? 'late' : 'present';
         }
+        $row->left_early_minutes = $early;
         $row->late_minutes = $late;
         $row->work_minutes = $worked;
         $row->overtime_minutes = $overtime;
@@ -62,6 +68,25 @@ class AttendanceService
         }
 
         return $employees->count();
+    }
+
+    /** Apply an approved delay-in / early-out / out-of-office request to the day's record. */
+    public function applyRequest(\App\Models\AttendanceRequest $r): void
+    {
+        $flags = match ($r->type) {
+            'delay_in' => ['late_excused' => true],
+            'early_out' => ['early_excused' => true],
+            default => ['late_excused' => true, 'early_excused' => true],
+        };
+        $row = Attendance::where('employee_id', $r->employee_id)->where('date', $r->date)->first();
+        $data = $flags + ($r->type === 'out_of_office' ? ['status' => 'present', 'note' => 'Out of office'] : []);
+        if ($row && $row->status === 'absent' && $r->type === 'out_of_office') {
+            $data['status'] = 'present';
+        }
+        if (! $row) {
+            $data += ['status' => 'present'];
+        }
+        $this->save($r->employee()->with('shift')->first(), $r->date, $data);
     }
 
     private function minutes(string $time): int

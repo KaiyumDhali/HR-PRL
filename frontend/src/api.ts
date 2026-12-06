@@ -25,7 +25,7 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
   const res = await fetch(`/api/${path}`, { method, headers, body: isForm ? body : body ? JSON.stringify(body) : undefined });
   if (res.status === 401 && path !== 'login') {
     token.set(null);
-    window.location.assign('/');
+    window.location.assign(import.meta.env.BASE_URL);
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));

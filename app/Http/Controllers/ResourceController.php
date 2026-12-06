@@ -24,7 +24,7 @@ class ResourceController extends Controller
             });
         }
         $filterable = array_merge(array_keys($c['rules']), array_keys($c['defaults'] ?? []));
-        foreach (array_intersect(['status', 'month', 'employee_id', 'stage', 'job_opening_id', 'type'], $filterable) as $filter) {
+        foreach (array_intersect(['status', 'month', 'employee_id', 'stage', 'job_opening_id', 'type', 'year'], $filterable) as $filter) {
             if ($request->filled($filter)) {
                 $q->where($filter, $request->query($filter));
             }
@@ -49,7 +49,11 @@ class ResourceController extends Controller
         if (isset($c['stamp'])) {
             $data[$c['stamp']] = $user->id;
         }
+        abort_if($c['noStore'] ?? false, 405);
         $row = $c['model']::create($data);
+        if (isset($c['afterStore'])) {
+            $c['afterStore']($row);
+        }
         Audit::log("$resource.create", "#{$row->id}");
 
         return response()->json($row->load($c['with'] ?? []), 201);
@@ -59,6 +63,7 @@ class ResourceController extends Controller
     {
         $c = $this->config($request, $resource);
         abort_unless(in_array($request->user()->role, $c['write'], true), 403);
+        abort_if($c['noEdit'] ?? false, 405);
         $row = $this->find($c, $request, $id);
         $this->guardLocked($c, $row);
 
@@ -87,6 +92,9 @@ class ResourceController extends Controller
             $row->delete();
         } catch (QueryException) {
             abort(422, 'This record is in use and cannot be deleted.');
+        }
+        if (isset($c['afterDelete'])) {
+            $c['afterDelete']($row);
         }
         Audit::log("$resource.delete", "#$id");
 
@@ -135,6 +143,6 @@ class ResourceController extends Controller
 
     private function rules(array $c, ?int $id): array
     {
-        return array_map(fn ($rule) => str_replace('{id}', (string) ($id ?? 'NULL'), $rule), $c['rules']);
+        return array_map(fn ($rule) => is_string($rule) ? str_replace('{id}', (string) ($id ?? 'NULL'), $rule) : $rule, $c['rules']);
     }
 }

@@ -42,6 +42,7 @@ class DashboardController extends Controller
             'departments' => $user->isHr() ? $this->reports->headcount() : [],
             'payroll' => $user->isHr() ? $this->reports->payroll() : [],
             'announcements' => Announcement::orderByDesc('id')->limit(5)->get(),
+            'meetings' => \App\Models\Meeting::where('date', '>=', $today)->orderBy('date')->limit(5)->get(),
         ];
     }
 
@@ -50,6 +51,27 @@ class DashboardController extends Controller
         $month = $request->validate(['month' => 'required|date_format:Y-m'])['month'];
 
         return $this->reports->attendance($month, $request->user()->visibleEmployeeIds());
+    }
+
+    public function dailyReport(Request $request)
+    {
+        $date = $request->validate(['date' => 'required|date_format:Y-m-d'])['date'];
+
+        return $this->reports->daily($date, $request->user()->visibleEmployeeIds());
+    }
+
+    public function timeCardReport(Request $request)
+    {
+        $month = $request->validate(['month' => 'required|date_format:Y-m'])['month'];
+
+        return $this->reports->timeCard($month, $request->user()->visibleEmployeeIds());
+    }
+
+    public function leaveReport(Request $request)
+    {
+        $year = (int) $request->validate(['year' => 'required|integer|between:2000,2100'])['year'];
+
+        return $this->reports->leave($year, $request->user()->visibleEmployeeIds());
     }
 
     public function headcountReport()
@@ -91,6 +113,24 @@ class DashboardController extends Controller
             'tax_salary_exempt_fraction' => 'required|numeric|between:0,1',
             'tax_salary_exempt_cap' => 'required|numeric|min:0',
             'minimum_tax' => 'required|numeric|min:0',
+            'absence_basis' => 'required|in:working,calendar',
+            'overtime_rate_base' => 'required|in:basic,gross',
+            'overtime' => 'required|array',
+            'overtime.mode' => 'required|in:manual,auto_review,auto_approve',
+            'overtime.min_minutes' => 'required|integer|min:0|max:240',
+            'overtime.round_minutes' => 'required|integer|min:1|max:60',
+            'overtime.max_hours_per_day' => 'required|numeric|min:0.25|max:16',
+            'overtime.holiday_max_hours' => 'required|numeric|min:0.25|max:24',
+            'overtime.count_holiday_work' => 'required|boolean',
+            'leave_flow' => 'present|array|max:3',
+            'leave_flow.*' => 'in:manager,hr,admin',
+            'late_policy' => 'required|array',
+            'late_policy.late_count' => 'required|integer|min:1|max:31',
+            'late_policy.deduct_days' => 'required|integer|min:1|max:31',
+            'late_policy.order' => 'present|array',
+            'late_policy.order.*' => 'string|max:80',
+            'late_policy.repeat' => 'required|boolean',
+            'late_policy.count_early_out' => 'required|boolean',
         ]);
         Settings::set($data);
         Audit::log('settings.update');

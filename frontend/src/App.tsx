@@ -9,6 +9,7 @@ import Leaves from './pages/Leaves';
 import { MyPayslips, PayrollRun, PayrollRuns, Payslip } from './pages/Payroll';
 import { Account, Reports, Settings } from './pages/admin';
 import * as M from './pages/modules';
+import * as X from './pages/more';
 
 const ALL: Role[] = ['admin', 'hr', 'manager', 'employee'];
 const HR: Role[] = ['admin', 'hr'];
@@ -26,11 +27,16 @@ const MENU: { group: string; items: Item[] }[] = [
     { path: '/departments', title: 'Departments', element: <M.Departments />, roles: HR },
     { path: '/designations', title: 'Designations', element: <M.Designations />, roles: HR },
     { path: '/documents', title: 'Documents', element: <M.Documents />, roles: ALL },
+    { path: '/organization', title: 'Branches & sections', element: <X.Organization />, roles: HR },
+    { path: '/lifecycle', title: 'Promotion & exit', element: <X.Lifecycle />, roles: HR },
     { path: '/assets', title: 'Assets', element: <M.Assets />, roles: ALL },
   ] },
   { group: 'Time', items: [
     { path: '/attendance', title: 'Attendance', element: <Attendance />, roles: ALL },
     { path: '/leaves', title: 'Leave', element: <Leaves />, roles: ALL },
+    { path: '/attendance-requests', title: 'Delay / out-of-office', element: <X.AttendanceRequests />, roles: ALL },
+    { path: '/late-leave', title: 'Late → leave', element: <X.LateLeave />, roles: HR },
+    { path: '/entitlements', title: 'Leave quota', element: <X.Entitlements />, roles: ALL },
     { path: '/holidays', title: 'Holidays', element: <M.Holidays />, roles: ALL },
     { path: '/shifts', title: 'Shifts', element: <M.Shifts />, roles: HR },
     { path: '/leave-types', title: 'Leave types', element: <M.LeaveTypes />, roles: HR },
@@ -38,6 +44,8 @@ const MENU: { group: string; items: Item[] }[] = [
   { group: 'Pay', items: [
     { path: '/payroll', title: 'Payroll', element: <PayrollRuns />, roles: HR },
     { path: '/payslips', title: 'My payslips', element: <MyPayslips />, roles: ALL },
+    { path: '/overtime', title: 'Overtime', element: <X.Overtime />, roles: HR },
+    { path: '/pay-heads', title: 'Pay heads', element: <X.PayHeads />, roles: HR },
     { path: '/adjustments', title: 'Bonus & deductions', element: <M.Adjustments />, roles: HR },
     { path: '/loans', title: 'Loans', element: <M.Loans />, roles: ALL },
     { path: '/expenses', title: 'Expenses', element: <M.Expenses />, roles: ALL },
@@ -48,7 +56,9 @@ const MENU: { group: string; items: Item[] }[] = [
     { path: '/reviews', title: 'Performance', element: <M.Reviews />, roles: ALL },
   ] },
   { group: 'Company', items: [
+    { path: '/meetings', title: 'Meetings', element: <X.Meetings />, roles: ALL },
     { path: '/announcements', title: 'Announcements', element: <M.Announcements />, roles: ALL },
+    { path: '/attendance-reports', title: 'Attendance reports', element: <X.MoreReports />, roles: LEAD },
     { path: '/reports', title: 'Reports', element: <Reports />, roles: LEAD },
     { path: '/users', title: 'Users', element: <M.Users />, roles: ['admin'] },
     { path: '/settings', title: 'Settings', element: <Settings />, roles: ['admin'] },

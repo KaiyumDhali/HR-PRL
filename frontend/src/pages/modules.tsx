@@ -3,6 +3,7 @@ import CrudPage from '../CrudPage';
 import { api, type Row } from '../api';
 import { useUser } from '../auth';
 import { Badge, Field, Form, Modal, money, today, thisMonth, useLoad } from '../ui';
+import { ProfileExtras } from './more';
 
 const employeeName = { key: 'employee', title: 'Employee', render: (r: Row) => r.employee?.name ?? '—' };
 const status = { key: 'status', title: 'Status', render: (r: Row) => <Badge value={r.status} /> };
@@ -12,10 +13,12 @@ const employeeRequired: Field = { ...employeeSelect, required: true };
 const departmentSelect: Field = { name: 'department_id', label: 'Department', type: 'select', source: { path: 'departments', label: (d) => d.name } };
 
 function EmployeeProfile({ id, onClose }: { id: number; onClose: () => void }) {
+  const { isHr } = useUser();
   const { data: row, error } = useLoad<Row>(`employees/${id}`);
-  const skip = ['id', 'user_id', 'department_id', 'designation_id', 'shift_id', 'manager_id', 'created_at', 'updated_at'];
+  const skip = ['id', 'user_id', 'department_id', 'designation_id', 'shift_id', 'manager_id', 'branch_id', 'section_id', 'line_id', 'grade_id', 'employee_type_id', 'salary_section_id', 'created_at', 'updated_at'];
   return (
     <Modal title={row?.name ?? 'Profile'} onClose={onClose}>
+      <button className="ghost" onClick={() => window.print()}>Print profile</button>
       {error && <div className="notice error">{error}</div>}
       <dl className="details">
         {row && Object.entries(row).filter(([k]) => !skip.includes(k)).map(([k, v]) => (
@@ -25,6 +28,7 @@ function EmployeeProfile({ id, onClose }: { id: number; onClose: () => void }) {
           </div>
         ))}
       </dl>
+      <ProfileExtras id={id} canEdit={isHr} />
     </Modal>
   );
 }
@@ -66,6 +70,17 @@ export function Employees() {
           { name: 'employment_type', label: 'Employment type', type: 'select', options: ['permanent', 'probation', 'contract', 'intern'], required: true, default: 'permanent' },
           { name: 'status', label: 'Status', type: 'select', options: ['active', 'inactive', 'terminated'], required: true, default: 'active' },
           { name: 'exit_date', label: 'Exit date (if terminated)', type: 'date' },
+          { name: 'branch_id', label: 'Branch', type: 'select', source: { path: 'branches', label: (d) => d.name } },
+          { name: 'section_id', label: 'Section', type: 'select', source: { path: 'sections', label: (d) => d.name } },
+          { name: 'line_id', label: 'Line', type: 'select', source: { path: 'lines', label: (d) => d.name } },
+          { name: 'grade_id', label: 'Grade', type: 'select', source: { path: 'grades', label: (d) => d.name } },
+          { name: 'employee_type_id', label: 'Employee type', type: 'select', source: { path: 'employee-types', label: (d) => d.name } },
+          { name: 'salary_section_id', label: 'Salary section', type: 'select', source: { path: 'salary-sections', label: (d) => d.name } },
+          { name: 'father_name', label: "Father's name" }, { name: 'mother_name', label: "Mother's name" },
+          { name: 'blood_group', label: 'Blood group' }, { name: 'religion', label: 'Religion' },
+          { name: 'marital_status', label: 'Marital status', type: 'select', options: ['single', 'married', 'divorced', 'widowed'] }, { name: 'spouse_name', label: 'Spouse name' },
+          { name: 'emergency_contact_name', label: 'Emergency contact' }, { name: 'emergency_contact_phone', label: 'Emergency phone' },
+          { name: 'highest_education', label: 'Highest education' }, { name: 'permanent_address', label: 'Permanent address', wide: true },
           { name: 'nid', label: 'NID' },
           { name: 'address', label: 'Address', wide: true },
           { name: 'bank_name', label: 'Bank name' },
@@ -77,6 +92,8 @@ export function Employees() {
           num('other_allowance', 'Other allowance'),
           num('pf_percent', 'Provident fund % of basic'),
           { name: 'tax_enabled', label: 'Deduct income tax', type: 'checkbox', default: true },
+          { name: 'overtime_enabled', label: 'Eligible for overtime', type: 'checkbox' },
+          { name: 'salary_held_up', label: 'Hold salary (skip in payroll)', type: 'checkbox' },
         ]}
       />
       {view && <EmployeeProfile id={view} onClose={() => setView(undefined)} />}
@@ -101,15 +118,15 @@ export function Designations() {
 export function Shifts() {
   const { isHr } = useUser();
   return <CrudPage title="Shifts" endpoint="shifts" canCreate={isHr} canEdit={isHr} canDelete={isHr}
-    columns={[{ key: 'name', title: 'Name' }, { key: 'start_time', title: 'Start' }, { key: 'end_time', title: 'End' }, { key: 'grace_minutes', title: 'Grace (min)', num: true }]}
-    fields={[{ name: 'name', label: 'Name', required: true }, { name: 'start_time', label: 'Start', type: 'time', required: true }, { name: 'end_time', label: 'End', type: 'time', required: true }, { name: 'grace_minutes', label: 'Grace minutes', type: 'number', required: true, default: 15 }]} />;
+    columns={[{ key: 'name', title: 'Name' }, { key: 'start_time', title: 'Start' }, { key: 'end_time', title: 'End' }, { key: 'grace_minutes', title: 'Grace (min)', num: true }, { key: 'break_minutes', title: 'Break (min)', num: true }]}
+    fields={[{ name: 'name', label: 'Name', required: true }, { name: 'start_time', label: 'Start', type: 'time', required: true }, { name: 'end_time', label: 'End', type: 'time', required: true }, { name: 'grace_minutes', label: 'Grace minutes', type: 'number', required: true, default: 15 }, { name: 'break_minutes', label: 'Break minutes (not counted as work)', type: 'number', required: true, default: 0 }]} />;
 }
 
 export function Holidays() {
   const { isHr } = useUser();
   return <CrudPage title="Holidays" endpoint="holidays" canCreate={isHr} canEdit={isHr} canDelete={isHr}
-    columns={[{ key: 'date', title: 'Date' }, { key: 'name', title: 'Name' }, { key: 'type', title: 'Type' }]}
-    fields={[{ name: 'name', label: 'Name', required: true }, { name: 'date', label: 'Date', type: 'date', required: true }, { name: 'type', label: 'Type', type: 'select', options: ['public', 'festival', 'company'], required: true, default: 'public' }]} />;
+    columns={[{ key: 'date', title: 'From' }, { key: 'end_date', title: 'To' }, { key: 'name', title: 'Name' }, { key: 'type', title: 'Type' }]}
+    fields={[{ name: 'name', label: 'Name', required: true }, { name: 'date', label: 'From date', type: 'date', required: true }, { name: 'end_date', label: 'To date (for multi-day)', type: 'date' }, { name: 'type', label: 'Type', type: 'select', options: ['public', 'festival', 'company'], required: true, default: 'public' }]} />;
 }
 
 export function LeaveTypes() {

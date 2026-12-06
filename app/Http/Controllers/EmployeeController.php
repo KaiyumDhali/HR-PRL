@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
-    private const WITH = ['department:id,name', 'designation:id,title', 'shift:id,name', 'manager:id,name'];
+    private const WITH = ['branch:id,name', 'section:id,name', 'line:id,name', 'grade:id,name', 'employeeType:id,name', 'salarySection:id,name', 'department:id,name', 'designation:id,title', 'shift:id,name', 'manager:id,name'];
 
     public function index(Request $request)
     {
@@ -22,6 +22,8 @@ class EmployeeController extends Controller
                 ->orWhere('code', 'like', "%$term%")->orWhere('email', 'like', "%$term%")))
             ->when($request->query('status'), fn ($q, $v) => $q->where('status', $v))
             ->when($request->query('department_id'), fn ($q, $v) => $q->where('department_id', $v))
+            ->when($request->query('branch_id'), fn ($q, $v) => $q->where('branch_id', $v))
+            ->when($request->query('section_id'), fn ($q, $v) => $q->where('section_id', $v))
             ->orderBy('code')->paginate($this->perPage($request));
         $page->getCollection()->transform(fn ($e) => $this->present($e, $request->user()));
 
@@ -114,6 +116,19 @@ class EmployeeController extends Controller
             'other_allowance' => $money,
             'pf_percent' => 'required|numeric|between:0,100',
             'tax_enabled' => 'required|boolean',
+            'branch_id' => 'nullable|exists:branches,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'line_id' => 'nullable|exists:lines,id',
+            'grade_id' => 'nullable|exists:grades,id',
+            'employee_type_id' => 'nullable|exists:employee_types,id',
+            'salary_section_id' => 'nullable|exists:salary_sections,id',
+            'salary_held_up' => 'required|boolean',
+            'overtime_enabled' => 'required|boolean',
+            'father_name' => 'nullable|string|max:120', 'mother_name' => 'nullable|string|max:120',
+            'blood_group' => 'nullable|string|max:10', 'marital_status' => 'nullable|in:single,married,divorced,widowed',
+            'spouse_name' => 'nullable|string|max:120', 'religion' => 'nullable|string|max:60',
+            'emergency_contact_name' => 'nullable|string|max:120', 'emergency_contact_phone' => 'nullable|string|max:30',
+            'highest_education' => 'nullable|string|max:120', 'permanent_address' => 'nullable|string',
         ]);
     }
 }

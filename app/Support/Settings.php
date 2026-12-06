@@ -23,6 +23,14 @@ class Settings
         'tax_salary_exempt_fraction' => 0.333333,
         'tax_salary_exempt_cap' => 500000,
         'minimum_tax' => 5000,
+        'absence_basis' => 'working', // working = salary / working days, calendar = salary / days in month
+        'overtime_rate_base' => 'basic', // basic | gross
+        // Overtime generated from attendance: manual | auto_review | auto_approve
+        'overtime' => ['mode' => 'auto_review', 'min_minutes' => 30, 'round_minutes' => 15, 'max_hours_per_day' => 2, 'holiday_max_hours' => 8, 'count_holiday_work' => true],
+        // Leave approval chain, e.g. ["manager","hr","admin"]. Empty = one approver is enough.
+        'leave_flow' => [],
+        // Every `late_count` late days cost `deduct_days`, taken from these leave types in order ("Salary" = pay cut).
+        'late_policy' => ['late_count' => 3, 'deduct_days' => 1, 'order' => ['Casual Leave', 'Salary'], 'repeat' => true, 'count_early_out' => false],
     ];
 
     public static function all(): array

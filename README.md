@@ -11,6 +11,14 @@ Full HR and payroll management. Backend: **Laravel 12** (REST API). Frontend: **
   income tax (Bangladesh slabs, editable), loan installments, expense reimbursement, payslips (print/PDF), bank CSV
 - Loans, expense claims, recruitment (jobs, candidates), performance reviews, announcements
 - Reports (CSV export), audit log, settings
+- Org structure: branches, sections, lines, grades, employee types, salary sections; extra employee profile (family, emergency, education, job history, responsibilities)
+- Promotion, resignation, termination (closes login from the last day; `php artisan hr:apply-separations` runs daily)
+- Leave: optional approval chain (manager → HR → admin), per-employee yearly quota, multi-day holidays
+- Attendance requests (delay-in, early-out, out-of-office) that excuse lateness; shift break time
+- Late policy: every N late days cost leave (in your order) or salary; monthly page applies it
+- Overtime rules (min, rounding, daily cap, holiday work), generated from attendance then approved
+- Pay heads with safe formulas ({Basic Salary}, {Gross}), attendance-bonus rule, salary hold
+- Reports: daily present/absent, monthly time card, yearly leave; meetings
 - AI assistant (Bangla/English) using the Claude API: answers questions and *proposes* actions; nothing changes until you press Confirm
 
 ## Setup

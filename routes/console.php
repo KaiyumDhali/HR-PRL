@@ -1,8 +1,25 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\Employee;
+use App\Models\Promotion;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Artisan::command('hr:apply-separations', function () {
+    // Close accounts of employees whose last working day has passed.
+    $count = 0;
+    Employee::whereNotNull('exit_date')->where('exit_date', '<=', now()->toDateString())->where('status', '!=', 'terminated')
+        ->each(function (Employee $e) use (&$count) {
+            $e->closeIfGone();
+            $count++;
+        });
+    // Promotions whose effective date has arrived.
+    Promotion::where('applied', false)->where('effective_date', '<=', now()->toDateString())->orderBy('effective_date')->get()
+        ->each(function (Promotion $p) {
+            $p->employee->update(array_filter($p->only(['department_id', 'designation_id', 'branch_id'])));
+            $p->update(['applied' => true]);
+        });
+    $this->info("$count employee(s) closed.");
+})->purpose('Close accounts of employees who have left');
+
+Schedule::command('hr:apply-separations')->daily();

@@ -42,7 +42,7 @@ export default function Leaves() {
           { key: 'to_date', title: 'To' },
           { key: 'days', title: 'Days', num: true },
           { key: 'reason', title: 'Reason' },
-          { key: 'status', title: 'Status', render: (r) => <Badge value={r.status} /> },
+          { key: 'status', title: 'Status', render: (r) => <><Badge value={r.status} />{r.waiting_for && <small className="muted"> waiting for {r.waiting_for}</small>}</> },
         ]}
         actions={(r) => (
           <>

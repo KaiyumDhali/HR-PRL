@@ -3,6 +3,9 @@
 namespace App\Support;
 
 use App\Models;
+use App\Models\Employee;
+use App\Services\FormulaEvaluator;
+use App\Services\FormulaVars;
 
 /**
  * Configuration for the generic CRUD API.
@@ -24,7 +27,70 @@ class Resources
         $date = 'required|date_format:Y-m-d';
         $emp = 'employee:id,name,code';
 
+        $master = fn (string $model, string $table) => [
+            'model' => $model, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name', 'code'],
+            'rules' => ['name' => "required|string|max:120|unique:$table,name,{id}", 'code' => 'nullable|string|max:20'],
+        ];
+        $mine = fn (string $model, array $rules, array $search) => [
+            'model' => $model, 'read' => self::ALL, 'write' => self::HR, 'own' => 'employee_id', 'selfOnly' => true,
+            'with' => [$emp], 'search' => $search, 'rules' => ['employee_id' => $employee] + $rules,
+        ];
+        $formula = ['required', 'string', 'max:200', function ($attr, $value, $fail) {
+            if (! app(FormulaEvaluator::class)->isValid($value, FormulaVars::sample())) {
+                $fail('The formula is not valid. Use numbers, + - * / ( ) and {Basic Salary} or {Gross}.');
+            }
+        }];
+        $leaveOf = fn ($r) => Employee::find($r->employee_id);
+
         $map = [
+            'branches' => $master(Models\Branch::class, 'branches'),
+            'sections' => $master(Models\Section::class, 'sections'),
+            'lines' => $master(Models\Line::class, 'lines'),
+            'grades' => $master(Models\Grade::class, 'grades'),
+            'employee-types' => $master(Models\EmployeeType::class, 'employee_types'),
+            'salary-sections' => $master(Models\SalarySection::class, 'salary_sections'),
+            'educations' => $mine(Models\EmployeeEducation::class, ['degree' => 'required|string|max:120', 'institution' => 'required|string|max:150', 'passing_year' => 'nullable|digits:4', 'result' => 'nullable|string|max:40'], ['degree', 'institution']),
+            'job-histories' => $mine(Models\EmployeeJobHistory::class, ['company' => 'required|string|max:150', 'position' => 'required|string|max:120', 'from_date' => 'nullable|date_format:Y-m-d', 'to_date' => 'nullable|date_format:Y-m-d|after_or_equal:from_date', 'notes' => 'nullable|string'], ['company', 'position']),
+            'job-responsibilities' => $mine(Models\EmployeeJobResponsibility::class, ['title' => 'required|string|max:150', 'description' => 'nullable|string'], ['title']),
+            'promotions' => [
+                'model' => Models\Promotion::class, 'read' => self::HR, 'write' => self::HR, 'with' => [$emp, 'department:id,name', 'designation:id,title', 'branch:id,name'],
+                'search' => ['description', 'effective_date'], 'order' => 'effective_date',
+                'rules' => ['employee_id' => $employee, 'department_id' => 'nullable|exists:departments,id|required_without_all:designation_id,branch_id', 'designation_id' => 'nullable|exists:designations,id', 'branch_id' => 'nullable|exists:branches,id', 'effective_date' => $date, 'description' => 'nullable|string|max:190'],
+                'afterStore' => function ($r) use ($leaveOf) {
+                    if ($r->effective_date <= now()->toDateString()) {
+                        $leaveOf($r)->update(array_filter($r->only(['department_id', 'designation_id', 'branch_id'])));
+                        $r->update(['applied' => true]);
+                    }
+                },
+            ],
+            'resignations' => [
+                'model' => Models\Resignation::class, 'read' => self::HR, 'write' => self::HR, 'with' => [$emp], 'search' => ['description'], 'order' => 'resignation_date', 'noEdit' => true,
+                'rules' => ['employee_id' => $employee, 'notice_date' => 'nullable|date_format:Y-m-d', 'resignation_date' => $date, 'last_working_date' => $date.'|after_or_equal:resignation_date', 'description' => 'nullable|string|max:190'],
+                'afterStore' => fn ($r) => $leaveOf($r)->separate($r->last_working_date, 'resignation'),
+                'afterDelete' => fn ($r) => self::reinstate($r->employee_id, 'resignation'),
+            ],
+            'terminations' => [
+                'model' => Models\Termination::class, 'read' => self::HR, 'write' => self::HR, 'with' => [$emp], 'search' => ['description'], 'order' => 'termination_date', 'noEdit' => true,
+                'rules' => ['employee_id' => $employee, 'notice_date' => 'nullable|date_format:Y-m-d', 'termination_date' => $date, 'description' => 'nullable|string|max:190'],
+                'afterStore' => fn ($r) => $leaveOf($r)->separate($r->termination_date, 'termination'),
+                'afterDelete' => fn ($r) => self::reinstate($r->employee_id, 'termination'),
+            ],
+            'meetings' => [
+                'model' => Models\Meeting::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['title', 'date'], 'order' => 'date',
+                'rules' => ['title' => 'required|string|max:150', 'date' => $date, 'time' => 'nullable|date_format:H:i', 'branch_id' => 'nullable|exists:branches,id', 'department_ids' => 'nullable|array', 'department_ids.*' => 'exists:departments,id', 'employee_ids' => 'nullable|array', 'employee_ids.*' => 'exists:employees,id', 'note' => 'nullable|string'],
+            ],
+            'pay-heads' => [
+                'model' => Models\PayHead::class, 'read' => self::HR, 'write' => self::HR, 'search' => ['name', 'type'],
+                'rules' => ['name' => 'required|string|max:120|unique:pay_heads,name,{id}', 'type' => 'required|in:income,deduction', 'formula' => $formula, 'requires_full_attendance' => 'required|boolean', 'is_active' => 'required|boolean', 'remarks' => 'nullable|string|max:190'],
+            ],
+            'employee-pay-heads' => [
+                'model' => Models\EmployeePayHead::class, 'read' => self::HR, 'write' => self::HR, 'with' => [$emp, 'payHead:id,name,type'], 'search' => ['effective_date'],
+                'rules' => ['employee_id' => $employee, 'pay_head_id' => 'required|exists:pay_heads,id', 'effective_date' => $date],
+            ],
+            'leave-entitlements' => [
+                'model' => Models\LeaveEntitlement::class, 'read' => self::ALL, 'write' => self::HR, 'own' => 'employee_id', 'selfOnly' => true,
+                'with' => [$emp, 'leaveType:id,name'], 'search' => ['year'], 'rules' => ['employee_id' => $employee, 'leave_type_id' => 'required|exists:leave_types,id', 'year' => 'required|integer', 'days' => 'required|numeric|min:0'], 'noStore' => true, 'noEdit' => true,
+            ],
             'departments' => [
                 'model' => Models\Department::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name', 'code'], 'count' => ['employees'],
                 'rules' => ['name' => 'required|string|max:120|unique:departments,name,{id}', 'code' => 'nullable|string|max:20', 'description' => 'nullable|string'],
@@ -35,11 +101,11 @@ class Resources
             ],
             'shifts' => [
                 'model' => Models\Shift::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name'],
-                'rules' => ['name' => 'required|string|max:80', 'start_time' => 'required|date_format:H:i', 'end_time' => 'required|date_format:H:i', 'grace_minutes' => 'required|integer|min:0|max:240'],
+                'rules' => ['name' => 'required|string|max:80', 'start_time' => 'required|date_format:H:i', 'end_time' => 'required|date_format:H:i', 'grace_minutes' => 'required|integer|min:0|max:240', 'break_minutes' => 'required|integer|min:0|max:480'],
             ],
             'holidays' => [
                 'model' => Models\Holiday::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name', 'date'], 'order' => 'date',
-                'rules' => ['name' => 'required|string|max:120', 'date' => $date.'|unique:holidays,date,{id}', 'type' => 'required|in:public,festival,company'],
+                'rules' => ['name' => 'required|string|max:120', 'date' => $date.'|unique:holidays,date,{id}', 'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:date', 'type' => 'required|in:public,festival,company'],
             ],
             'leave-types' => [
                 'model' => Models\LeaveType::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name'],
@@ -86,5 +152,15 @@ class Resources
         abort_unless(isset($map[$name]), 404);
 
         return $map[$name];
+    }
+
+    /** Undo a resignation/termination that is deleted again. */
+    public static function reinstate(int $employeeId, string $type): void
+    {
+        $e = Employee::find($employeeId);
+        if ($e && $e->quit_type === $type) {
+            $e->update(['exit_date' => null, 'quit_type' => null, 'status' => 'active']);
+            $e->user?->update(['is_active' => true]);
+        }
     }
 }

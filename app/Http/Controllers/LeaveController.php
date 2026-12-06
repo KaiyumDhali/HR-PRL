@@ -13,9 +13,12 @@ class LeaveController extends Controller
 
     public function index(Request $request)
     {
-        return $this->visible(LeaveRequest::with(['employee:id,name,code', 'leaveType:id,name']), $request)
+        $page = $this->visible(LeaveRequest::with(['employee:id,name,code', 'leaveType:id,name']), $request)
             ->when($request->query('status'), fn ($q, $v) => $q->where('status', $v))
             ->orderByDesc('id')->paginate($this->perPage($request));
+        $page->getCollection()->each(fn ($l) => $l->setAttribute('waiting_for', $this->service->waitingFor($l)));
+
+        return $page;
     }
 
     public function balances(Request $request)

@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AiController;
+use App\Http\Controllers\AttendanceRequestController;
+use App\Http\Controllers\LateLeaveController;
+use App\Http\Controllers\LeaveEntitlementController;
+use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -35,6 +39,11 @@ Route::middleware('token')->group(function () {
     Route::post('leaves/{leave}/decide', [LeaveController::class, 'decide']);
     Route::post('leaves/{leave}/cancel', [LeaveController::class, 'cancel']);
 
+    Route::get('attendance-requests', [AttendanceRequestController::class, 'index']);
+    Route::post('attendance-requests', [AttendanceRequestController::class, 'store']);
+    Route::post('attendance-requests/{attendanceRequest}/decide', [AttendanceRequestController::class, 'decide'])->middleware('role:admin,hr,manager');
+    Route::delete('attendance-requests/{attendanceRequest}', [AttendanceRequestController::class, 'destroy']);
+
     Route::post('expenses/{expense}/decide', [DecisionController::class, 'expense']);
     Route::post('loans/{loan}/decide', [DecisionController::class, 'loan']);
 
@@ -45,6 +54,9 @@ Route::middleware('token')->group(function () {
     Route::get('documents/{id}/download', [DocumentController::class, 'download'])->whereNumber('id');
 
     Route::get('reports/attendance', [DashboardController::class, 'attendanceReport']);
+    Route::get('reports/daily', [DashboardController::class, 'dailyReport']);
+    Route::get('reports/time-card', [DashboardController::class, 'timeCardReport']);
+    Route::get('reports/leave', [DashboardController::class, 'leaveReport']);
 
     Route::get('ai/status', [AiController::class, 'status']);
     Route::middleware('throttle:20,1')->group(function () {
@@ -70,6 +82,18 @@ Route::middleware('token')->group(function () {
         Route::post('payroll/{run}/approve', [PayrollController::class, 'approve']);
         Route::post('payroll/{run}/pay', [PayrollController::class, 'pay']);
         Route::delete('payroll/{run}', [PayrollController::class, 'destroy']);
+
+        Route::get('overtime', [OvertimeController::class, 'index']);
+        Route::post('overtime/generate', [OvertimeController::class, 'generate']);
+        Route::post('overtime/status', [OvertimeController::class, 'status']);
+        Route::post('overtime', [OvertimeController::class, 'store']);
+        Route::delete('overtime/{entry}', [OvertimeController::class, 'destroy']);
+
+        Route::get('late-leave', [LateLeaveController::class, 'index']);
+        Route::post('late-leave/apply', [LateLeaveController::class, 'apply']);
+        Route::post('late-leave/apply-all', [LateLeaveController::class, 'applyAll']);
+
+        Route::post('leave-entitlements', [LeaveEntitlementController::class, 'set']);
 
         Route::post('documents', [DocumentController::class, 'store']);
         Route::delete('documents/{document}', [DocumentController::class, 'destroy']);

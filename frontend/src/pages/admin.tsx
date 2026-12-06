@@ -63,6 +63,8 @@ function SettingsForm({ initial }: { initial: Row }) {
   const [v, setV] = useState(initial);
   const { run, notice, busy } = useAction();
   const set = (k: string, val: unknown) => setV((s) => ({ ...s, [k]: val }));
+  const setO = (k: string, val: unknown) => set('overtime', { ...v.overtime, [k]: val });
+  const setL = (k: string, val: unknown) => set('late_policy', { ...v.late_policy, [k]: val });
   const input = (k: string, title: string, type = 'number') => (
     <label key={k}><span>{title}</span><input type={type} step="any" value={v[k] ?? ''} onChange={(e) => set(k, e.target.value)} /></label>
   );
@@ -89,6 +91,25 @@ function SettingsForm({ initial }: { initial: Row }) {
             <label key={d} className="check"><input type="checkbox" checked={v.weekend_days.includes(i)} onChange={(e) => set('weekend_days', e.target.checked ? [...v.weekend_days, i] : v.weekend_days.filter((x: number) => x !== i))} /><span>{d}</span></label>
           ))}
         </fieldset>
+        <label><span>Absence deduction basis</span><select value={v.absence_basis} onChange={(e) => set('absence_basis', e.target.value)}><option value="working">Salary ÷ working days</option><option value="calendar">Salary ÷ days in month</option></select></label>
+        <label><span>Overtime pay base</span><select value={v.overtime_rate_base} onChange={(e) => set('overtime_rate_base', e.target.value)}><option value="basic">Basic salary</option><option value="gross">Gross salary</option></select></label>
+        <h2 className="wide">Leave approval chain</h2>
+        <fieldset className="wide"><legend>Steps in order (none ticked = one approver is enough)</legend>
+          {['manager', 'hr', 'admin'].map((r) => (
+            <label key={r} className="check"><input type="checkbox" checked={v.leave_flow.includes(r)} onChange={(e) => set('leave_flow', ['manager', 'hr', 'admin'].filter((x) => (x === r ? e.target.checked : v.leave_flow.includes(x))))} /><span>{r}</span></label>
+          ))}</fieldset>
+        <h2 className="wide">Overtime rules</h2>
+        <label><span>Mode</span><select value={v.overtime.mode} onChange={(e) => setO('mode', e.target.value)}><option value="manual">Manual only</option><option value="auto_review">Generate, then review</option><option value="auto_approve">Generate and approve</option></select></label>
+        {([['min_minutes', 'Minimum minutes'], ['round_minutes', 'Round down to (min)'], ['max_hours_per_day', 'Max hours per working day'], ['holiday_max_hours', 'Max hours on holiday']] as const).map(([k, t]) => (
+          <label key={k}><span>{t}</span><input type="number" step="any" value={v.overtime[k]} onChange={(e) => setO(k, e.target.value)} /></label>
+        ))}
+        <label className="check"><input type="checkbox" checked={v.overtime.count_holiday_work} onChange={(e) => setO('count_holiday_work', e.target.checked)} /><span>Pay work on weekends / holidays</span></label>
+        <h2 className="wide">Late policy</h2>
+        <label><span>Every N late days</span><input type="number" value={v.late_policy.late_count} onChange={(e) => setL('late_count', e.target.value)} /></label>
+        <label><span>Deduct days</span><input type="number" value={v.late_policy.deduct_days} onChange={(e) => setL('deduct_days', e.target.value)} /></label>
+        <label className="wide"><span>Take from, in order (comma separated leave type names; “Salary” = pay cut)</span><input value={v.late_policy.order.join(', ')} onChange={(e) => setL('order', e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean))} /></label>
+        <label className="check"><input type="checkbox" checked={v.late_policy.repeat} onChange={(e) => setL('repeat', e.target.checked)} /><span>Repeat for every N days</span></label>
+        <label className="check"><input type="checkbox" checked={v.late_policy.count_early_out} onChange={(e) => setL('count_early_out', e.target.checked)} /><span>Count early out too</span></label>
         <h2 className="wide">Income tax (verify with your tax adviser)</h2>
         {input('tax_free_limit', 'Tax-free limit (general)')}
         {input('tax_free_limit_female', 'Tax-free limit (female)')}
