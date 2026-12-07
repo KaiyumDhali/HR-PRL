@@ -128,7 +128,7 @@ class AiService
             $this->tool('attendance_summary', 'Attendance summary per employee for a month (YYYY-MM).', ['month' => $s], ['month']),
             $this->tool('propose_leave_application', 'Propose applying for leave for the signed-in user. Dates are YYYY-MM-DD.', ['leave_type_id' => $i, 'from_date' => $s, 'to_date' => $s, 'reason' => $s], ['leave_type_id', 'from_date', 'to_date']),
         ];
-        if ($user->role !== 'employee') {
+        if (in_array($user->role, ['admin', 'hr', 'manager'], true)) {
             $tools[] = $this->tool('propose_leave_decision', 'Propose approving or rejecting a pending leave request.', ['leave_id' => $i, 'status' => ['type' => 'string', 'enum' => ['approved', 'rejected']]], ['leave_id', 'status']);
         }
         if ($user->isHr()) {

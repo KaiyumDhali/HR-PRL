@@ -6,7 +6,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    public const ROLES = ['admin', 'hr', 'manager', 'employee'];
+    public const ROLES = ['admin', 'hr', 'manager', 'accountant', 'employee'];
 
     protected $fillable = ['name', 'email', 'password', 'role', 'is_active'];
 

@@ -41,3 +41,12 @@ The salary exemption and minimum tax are estimates. Change them in Settings and 
 
 ## Tests
 `php artisan test` · `npm --prefix frontend run build`
+
+## Accounting (ported from samisa, phase 1)
+
+Role `accountant` (and `admin`) get: chart of accounts, receipt / payment / journal vouchers (double entry, debit must equal credit,
+void instead of delete), ledger, trial balance, balance sheet, profit & loss, customers and suppliers (each gets its own ledger account
+automatically), receivable / payable lists. Voucher numbers come from a locked sequence; system groups (cash, bank, receivable, payable)
+are found by key, not by hard-coded ids. No data from the samisa SQL dumps is imported.
+
+Still to come from samisa: products and stock, purchase / sales invoices, production, lift module.

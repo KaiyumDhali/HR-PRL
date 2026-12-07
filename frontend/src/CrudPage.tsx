@@ -14,13 +14,17 @@ export interface CrudConfig {
   rowActions?: (row: Row, tools: { run: (fn: () => Promise<unknown>, ok?: string) => Promise<boolean>; reload: () => void }) => ReactNode;
   toolbar?: ReactNode;
   searchable?: boolean;
+  /** Extra query string for the list call, e.g. `kind=customer`. */
+  query?: string;
+  /** Values merged into every create/update body. */
+  extra?: Row;
 }
 
 export default function CrudPage(c: CrudConfig) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Row | 'new'>();
-  const { data, error, reload } = useLoad<Page<Row>>(`${c.endpoint}?page=${page}&search=${encodeURIComponent(search)}`);
+  const { data, error, reload } = useLoad<Page<Row>>(`${c.endpoint}?page=${page}&search=${encodeURIComponent(search)}${c.query ? `&${c.query}` : ''}`);
   const { run, notice } = useAction();
   const allowed = (rule: CrudConfig['canEdit'], row: Row) => (typeof rule === 'function' ? rule(row) : Boolean(rule));
 
@@ -31,8 +35,8 @@ export default function CrudPage(c: CrudConfig) {
   };
 
   const save = async (values: Row) => {
-    if (editing === 'new') await api.post(c.endpoint, values);
-    else await api.put(`${c.endpoint}/${editing!.id}`, values);
+    if (editing === 'new') await api.post(c.endpoint, { ...values, ...c.extra });
+    else await api.put(`${c.endpoint}/${editing!.id}`, { ...values, ...c.extra });
     setEditing(undefined);
     reload();
   };

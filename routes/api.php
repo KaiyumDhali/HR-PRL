@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AttendanceRequestController;
 use App\Http\Controllers\LateLeaveController;
@@ -100,6 +101,30 @@ Route::middleware('token')->group(function () {
 
         Route::get('reports/headcount', [DashboardController::class, 'headcountReport']);
         Route::get('reports/payroll', [DashboardController::class, 'payrollReport']);
+    });
+
+    Route::middleware('role:admin,accountant')->prefix('accounting')->group(function () {
+        Route::get('groups', [AccountingController::class, 'groups']);
+        Route::post('groups', [AccountingController::class, 'saveGroup']);
+        Route::put('groups/{group}', [AccountingController::class, 'saveGroup']);
+        Route::delete('groups/{group}', [AccountingController::class, 'deleteGroup']);
+        Route::get('accounts', [AccountingController::class, 'accounts']);
+        Route::post('accounts', [AccountingController::class, 'saveAccount']);
+        Route::put('accounts/{account}', [AccountingController::class, 'saveAccount']);
+        Route::delete('accounts/{account}', [AccountingController::class, 'deleteAccount']);
+        Route::get('vouchers', [AccountingController::class, 'vouchers']);
+        Route::get('vouchers/{voucher}', [AccountingController::class, 'voucher']);
+        Route::post('vouchers', [AccountingController::class, 'storeVoucher']);
+        Route::post('vouchers/{voucher}/void', [AccountingController::class, 'voidVoucher']);
+        Route::get('reports/ledger', [AccountingController::class, 'ledger']);
+        Route::get('reports/trial-balance', [AccountingController::class, 'trialBalance']);
+        Route::get('reports/balance-sheet', [AccountingController::class, 'balanceSheet']);
+        Route::get('reports/profit-loss', [AccountingController::class, 'profitLoss']);
+        Route::get('reports/outstanding/{kind}', [AccountingController::class, 'outstanding'])->whereIn('kind', ['customer', 'supplier']);
+        Route::get('parties', [AccountingController::class, 'parties']);
+        Route::post('parties', [AccountingController::class, 'saveParty']);
+        Route::put('parties/{party}', [AccountingController::class, 'saveParty']);
+        Route::delete('parties/{party}', [AccountingController::class, 'deleteParty']);
     });
 
     Route::middleware('role:admin')->group(function () {

@@ -10,8 +10,10 @@ import { MyPayslips, PayrollRun, PayrollRuns, Payslip } from './pages/Payroll';
 import { Account, Reports, Settings } from './pages/admin';
 import * as M from './pages/modules';
 import * as X from './pages/more';
+import * as A from './pages/accounting';
 
 const ALL: Role[] = ['admin', 'hr', 'manager', 'employee'];
+const ACC: Role[] = ['admin', 'accountant'];
 const HR: Role[] = ['admin', 'hr'];
 const LEAD: Role[] = ['admin', 'hr', 'manager'];
 
@@ -49,6 +51,14 @@ const MENU: { group: string; items: Item[] }[] = [
     { path: '/adjustments', title: 'Bonus & deductions', element: <M.Adjustments />, roles: HR },
     { path: '/loans', title: 'Loans', element: <M.Loans />, roles: ALL },
     { path: '/expenses', title: 'Expenses', element: <M.Expenses />, roles: ALL },
+  ] },
+  { group: 'Accounts', items: [
+    { path: '/vouchers', title: 'Vouchers', element: <A.Vouchers />, roles: ACC },
+    { path: '/chart-of-accounts', title: 'Chart of accounts', element: <A.ChartOfAccounts />, roles: ACC },
+    { path: '/customers', title: 'Customers', element: <A.Parties kind="customer" />, roles: ACC },
+    { path: '/suppliers', title: 'Suppliers', element: <A.Parties kind="supplier" />, roles: ACC },
+    { path: '/ledger', title: 'Ledger', element: <A.Ledger />, roles: ACC },
+    { path: '/financials', title: 'Financial reports', element: <A.Financials />, roles: ACC },
   ] },
   { group: 'Talent', items: [
     { path: '/jobs', title: 'Job openings', element: <M.Jobs />, roles: LEAD },
@@ -143,6 +153,7 @@ export default function App() {
               {HR.includes(user.role) && <Route path="/payroll/:id" element={<PayrollRun />} />}
               <Route path="/payslips/:id" element={<Payslip />} />
               <Route path="/account" element={<Account />} />
+              {user.role === 'accountant' && <Route path="/" element={<Navigate to="/vouchers" replace />} />}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

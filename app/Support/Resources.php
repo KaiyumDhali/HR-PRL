@@ -103,6 +103,10 @@ class Resources
                 'model' => Models\Shift::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name'],
                 'rules' => ['name' => 'required|string|max:80', 'start_time' => 'required|date_format:H:i', 'end_time' => 'required|date_format:H:i', 'grace_minutes' => 'required|integer|min:0|max:240', 'break_minutes' => 'required|integer|min:0|max:480'],
             ],
+            'customer-types' => [
+                'model' => Models\CustomerType::class, 'read' => ['admin', 'accountant'], 'write' => ['admin', 'accountant'], 'search' => ['name'],
+                'rules' => ['name' => 'required|string|max:80|unique:customer_types,name,{id}'],
+            ],
             'holidays' => [
                 'model' => Models\Holiday::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name', 'date'], 'order' => 'date',
                 'rules' => ['name' => 'required|string|max:120', 'date' => $date.'|unique:holidays,date,{id}', 'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:date', 'type' => 'required|in:public,festival,company'],

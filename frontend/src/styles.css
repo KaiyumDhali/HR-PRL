@@ -116,3 +116,7 @@ td { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
 .extras { margin-top: 1rem; }
 .card-grid td, .card-grid th { padding: .25rem .35rem; font-size: .75rem; }
 .cell-A { color: var(--danger); font-weight: 700; } .cell-L { color: #7a5200; } .cell-W { color: var(--muted); } .cell-V { color: #14662f; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.row-between { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; }
+.error-text { color: #b42318; font-weight: 600; }

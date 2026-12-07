@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         foreach ([['Casual Leave', 10, true], ['Sick Leave', 14, true], ['Earned Leave', 16, true], ['Unpaid Leave', 30, false]] as [$name, $days, $paid]) {
             LeaveType::firstOrCreate(['name' => $name], ['days_per_year' => $days, 'is_paid' => $paid]);
         }
+        $this->call(ChartOfAccountsSeeder::class);
         $shift = Shift::firstOrCreate(['name' => 'General'], ['start_time' => '09:00', 'end_time' => '18:00', 'grace_minutes' => 15]);
 
         if (! config('services.seed.demo')) {
