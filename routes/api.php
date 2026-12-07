@@ -18,6 +18,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ProductOrderController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\UserController;
@@ -182,6 +183,26 @@ Route::middleware('token')->group(function () {
         Route::put('{order}', [ProductOrderController::class, 'update'])->whereNumber('order');
         Route::post('{order}/status', [ProductOrderController::class, 'status']);
         Route::delete('{order}', [ProductOrderController::class, 'destroy'])->whereNumber('order');
+    });
+
+    Route::middleware('role:admin,accountant')->prefix('production')->group(function () {
+        Route::get('boms', [ProductionController::class, 'boms']);
+        Route::post('boms', [ProductionController::class, 'saveBom']);
+        Route::get('boms/{bom}', [ProductionController::class, 'bom']);
+        Route::delete('boms/{bom}', [ProductionController::class, 'deleteBom']);
+        Route::get('batches', [ProductionController::class, 'batches']);
+        Route::post('batches', [ProductionController::class, 'requestBatch']);
+        Route::get('batches/{batch}', [ProductionController::class, 'batch']);
+        Route::post('batches/{batch}/materials', [ProductionController::class, 'addMaterial']);
+        Route::post('batches/{batch}/approve', [ProductionController::class, 'approve']);
+        Route::post('batches/{batch}/cancel', [ProductionController::class, 'cancel']);
+        Route::post('batches/{batch}/complete', [ProductionController::class, 'complete']);
+        Route::post('batches/{batch}/reverse', [ProductionController::class, 'reverse']);
+        Route::get('batches/{batch}/cost-sheet', [ProductionController::class, 'costSheet']);
+        Route::get('reports/summary', [ProductionController::class, 'summary']);
+        Route::get('daily', [ProductionController::class, 'daily']);
+        Route::post('daily', [ProductionController::class, 'storeDaily']);
+        Route::delete('daily/{daily}', [ProductionController::class, 'deleteDaily']);
     });
 
     Route::middleware('role:admin')->group(function () {

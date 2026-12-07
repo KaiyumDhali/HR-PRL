@@ -53,4 +53,6 @@ Trade (phase 2): products with brand / category / unit / colour / size masters, 
 
 Orders and services (phase 3): sales orders (pending → approved → invoiced once, with open-demand vs stock report), service contracts with scheduled visits (warranty or AMC; a visit can bill parts as a normal sale), customer production orders (article, colours, size grid, images, status flow).
 
-Still to come from samisa: production (requisition, BOM, daily/final production, cost sheet), lift module.
+Production (phase 4): recipes (BOM), production batches (requisition → admin approval → completion), materials leave stock at real moving-average cost and the output enters stock at that cost plus an optional capitalised extra cost, reversal, cost sheet with variance against the recipe, daily log (record only), summary. Fixes samisa: costs were typed by the user; here they come from stock.
+
+Still to come from samisa: lift module.
