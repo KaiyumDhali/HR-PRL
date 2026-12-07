@@ -14,6 +14,7 @@ import * as A from './pages/accounting';
 import * as T from './pages/trade';
 import * as O from './pages/orders';
 import * as P from './pages/production';
+import * as L from './pages/lift';
 
 const ALL: Role[] = ['admin', 'hr', 'manager', 'employee'];
 const ACC: Role[] = ['admin', 'accountant'];
@@ -83,6 +84,13 @@ const MENU: { group: string; items: Item[] }[] = [
     { path: '/batches', title: 'Batches', element: <P.Batches />, roles: ACC },
     { path: '/daily-production', title: 'Daily log', element: <P.DailyProduction />, roles: ACC },
     { path: '/production-summary', title: 'Summary & cost', element: <P.ProductionSummary />, roles: ACC },
+  ] },
+  { group: 'Lift service', items: [
+    { path: '/lift', title: 'Lift dashboard', element: <L.LiftDashboard />, roles: ACC },
+    { path: '/lift-units', title: 'Lifts', element: <L.LiftUnits />, roles: ACC },
+    { path: '/lift-contracts', title: 'AMC contracts', element: <L.LiftContracts />, roles: ACC },
+    { path: '/lift-jobs', title: 'Service jobs', element: <L.LiftJobs />, roles: ACC },
+    { path: '/lift-bills', title: 'Lift bills', element: <L.LiftBills />, roles: ACC },
   ] },
   { group: 'Talent', items: [
     { path: '/jobs', title: 'Job openings', element: <M.Jobs />, roles: LEAD },

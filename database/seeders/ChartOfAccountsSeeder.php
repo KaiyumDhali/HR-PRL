@@ -36,13 +36,14 @@ class ChartOfAccountsSeeder extends Seeder
         $capital = $g('3-01', 'Capital', 'equity', $equity);
         $sales = $g('4-01', 'Sales Revenue', 'income', $income, 'sales');
         $g('4-02', 'Other Income', 'income', $income);
+        $service = $g('4-03', 'Service Income', 'income', $income, 'service');
         $salary = $g('5-01', 'Salary & Wages', 'expense', $expense);
         $g('5-02', 'Purchases', 'expense', $expense);
         $g('5-03', 'Operating Expenses', 'expense', $expense);
         $cogs = $g('5-04', 'Cost of Goods Sold', 'expense', $expense, 'cogs');
         $loss = $g('5-05', 'Stock Loss', 'expense', $expense, 'stockloss');
 
-        foreach ([[$cash, 'Cash'], [$bank, 'Bank'], [$capital, 'Owner Capital'], [$sales, 'Sales'], [$salary, 'Salary Expense'], [$vat, 'VAT Payable'], [$inventory, 'Inventory'], [$cogs, 'Cost of Goods Sold'], [$loss, 'Stock Damage Loss']] as [$group, $name]) {
+        foreach ([[$cash, 'Cash'], [$bank, 'Bank'], [$capital, 'Owner Capital'], [$sales, 'Sales'], [$salary, 'Salary Expense'], [$vat, 'VAT Payable'], [$inventory, 'Inventory'], [$cogs, 'Cost of Goods Sold'], [$loss, 'Stock Damage Loss'], [$service, 'Service Income']] as [$group, $name]) {
             Account::firstOrCreate(['name' => $name], ['group_id' => $group->id]);
         }
     }

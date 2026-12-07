@@ -13,6 +13,7 @@ use App\Http\Controllers\DecisionController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\LiftController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ProductOrderController;
@@ -203,6 +204,28 @@ Route::middleware('token')->group(function () {
         Route::get('daily', [ProductionController::class, 'daily']);
         Route::post('daily', [ProductionController::class, 'storeDaily']);
         Route::delete('daily/{daily}', [ProductionController::class, 'deleteDaily']);
+    });
+
+    Route::middleware('role:admin,accountant')->prefix('lift')->group(function () {
+        Route::get('dashboard', [LiftController::class, 'dashboard']);
+        Route::get('units', [LiftController::class, 'units']);
+        Route::post('units', [LiftController::class, 'saveUnit']);
+        Route::put('units/{unit}', [LiftController::class, 'saveUnit']);
+        Route::get('contracts', [LiftController::class, 'contracts']);
+        Route::post('contracts', [LiftController::class, 'storeContract']);
+        Route::get('contracts/{contract}', [LiftController::class, 'contract']);
+        Route::post('contracts/{contract}/bill', [LiftController::class, 'billContract']);
+        Route::post('contracts/{contract}/cancel', [LiftController::class, 'cancelContract']);
+        Route::get('jobs', [LiftController::class, 'jobs']);
+        Route::post('jobs', [LiftController::class, 'storeJob']);
+        Route::get('jobs/{job}', [LiftController::class, 'job']);
+        Route::post('jobs/{job}/complete', [LiftController::class, 'completeJob']);
+        Route::post('jobs/{job}/cancel', [LiftController::class, 'cancelJob']);
+        Route::post('jobs/{job}/bill', [LiftController::class, 'billJob']);
+        Route::get('bills', [LiftController::class, 'bills']);
+        Route::get('bills/{bill}', [LiftController::class, 'bill']);
+        Route::post('bills/{bill}/pay', [LiftController::class, 'payBill']);
+        Route::post('bills/{bill}/cancel', [LiftController::class, 'cancelBill']);
     });
 
     Route::middleware('role:admin')->group(function () {

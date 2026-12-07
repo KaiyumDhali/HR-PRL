@@ -55,4 +55,6 @@ Orders and services (phase 3): sales orders (pending → approved → invoiced o
 
 Production (phase 4): recipes (BOM), production batches (requisition → admin approval → completion), materials leave stock at real moving-average cost and the output enters stock at that cost plus an optional capitalised extra cost, reversal, cost sheet with variance against the recipe, daily log (record only), summary. Fixes samisa: costs were typed by the user; here they come from stock.
 
-Still to come from samisa: lift module.
+Lift service (phase 5): lifts, AMC contracts (cycle billing with a prorated last period, scheduled visits, no overlapping contracts for the same lift), service jobs with parts (parts leave stock at average cost, billable or not), job and contract bills, payments, bill cancellation by voiding. Everything posts to the same books (service income, COGS, inventory).
+
+Still to come from samisa: backup and system pieces, notifications, company settings.
