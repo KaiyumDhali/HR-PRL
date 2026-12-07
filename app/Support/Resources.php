@@ -107,6 +107,10 @@ class Resources
                 'model' => Models\CustomerType::class, 'read' => ['admin', 'accountant'], 'write' => ['admin', 'accountant'], 'search' => ['name'],
                 'rules' => ['name' => 'required|string|max:80|unique:customer_types,name,{id}'],
             ],
+            'warehouses' => [
+                'model' => Models\Warehouse::class, 'read' => ['admin', 'accountant'], 'write' => ['admin', 'accountant'], 'search' => ['name'],
+                'rules' => ['name' => 'required|string|max:120|unique:warehouses,name,{id}', 'address' => 'nullable|string|max:250', 'is_active' => 'sometimes|boolean'],
+            ],
             'holidays' => [
                 'model' => Models\Holiday::class, 'read' => self::ALL, 'write' => self::HR, 'search' => ['name', 'date'], 'order' => 'date',
                 'rules' => ['name' => 'required|string|max:120', 'date' => $date.'|unique:holidays,date,{id}', 'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:date', 'type' => 'required|in:public,festival,company'],

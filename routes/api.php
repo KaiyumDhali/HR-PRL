@@ -14,6 +14,8 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\TradeController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -125,6 +127,28 @@ Route::middleware('token')->group(function () {
         Route::post('parties', [AccountingController::class, 'saveParty']);
         Route::put('parties/{party}', [AccountingController::class, 'saveParty']);
         Route::delete('parties/{party}', [AccountingController::class, 'deleteParty']);
+    });
+
+    Route::middleware('role:admin,accountant')->prefix('trade')->group(function () {
+        Route::get('attributes', [ProductController::class, 'attributes']);
+        Route::post('attributes', [ProductController::class, 'saveAttribute']);
+        Route::put('attributes/{attribute}', [ProductController::class, 'saveAttribute']);
+        Route::delete('attributes/{attribute}', [ProductController::class, 'deleteAttribute']);
+        Route::get('products', [ProductController::class, 'index']);
+        Route::post('products', [ProductController::class, 'save']);
+        Route::put('products/{product}', [ProductController::class, 'save']);
+        Route::delete('products/{product}', [ProductController::class, 'destroy']);
+        Route::get('products/{product}/moves', [ProductController::class, 'moves']);
+        Route::get('invoices/{kind}', [TradeController::class, 'index'])->whereIn('kind', ['sales', 'purchases']);
+        Route::get('invoice/{invoice}', [TradeController::class, 'show']);
+        Route::post('sales', [TradeController::class, 'sale']);
+        Route::post('purchases', [TradeController::class, 'purchase']);
+        Route::post('invoice/{invoice}/return', [TradeController::class, 'returnOf']);
+        Route::post('invoice/{invoice}/void', [TradeController::class, 'void']);
+        Route::get('stock-docs', [TradeController::class, 'stockDocs']);
+        Route::post('stock-docs', [TradeController::class, 'stockDoc']);
+        Route::get('reports/stock', [TradeController::class, 'stockReport']);
+        Route::get('reports/summary/{kind}', [TradeController::class, 'summary'])->whereIn('kind', ['sales', 'purchases']);
     });
 
     Route::middleware('role:admin')->group(function () {

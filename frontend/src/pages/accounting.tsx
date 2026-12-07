@@ -251,3 +251,7 @@ export function Financials() {
     </>
   );
 }
+
+export function CustomerTypes() {
+  return <CrudPage title="Customer types" endpoint="customer-types" canCreate canEdit canDelete columns={[{ key: 'name', title: 'Name' }]} fields={[{ name: 'name', label: 'Name', required: true }]} />;
+}

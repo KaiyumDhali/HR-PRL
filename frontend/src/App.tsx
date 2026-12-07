@@ -11,6 +11,7 @@ import { Account, Reports, Settings } from './pages/admin';
 import * as M from './pages/modules';
 import * as X from './pages/more';
 import * as A from './pages/accounting';
+import * as T from './pages/trade';
 
 const ALL: Role[] = ['admin', 'hr', 'manager', 'employee'];
 const ACC: Role[] = ['admin', 'accountant'];
@@ -56,9 +57,20 @@ const MENU: { group: string; items: Item[] }[] = [
     { path: '/vouchers', title: 'Vouchers', element: <A.Vouchers />, roles: ACC },
     { path: '/chart-of-accounts', title: 'Chart of accounts', element: <A.ChartOfAccounts />, roles: ACC },
     { path: '/customers', title: 'Customers', element: <A.Parties kind="customer" />, roles: ACC },
+    { path: '/customer-types', title: 'Customer types', element: <A.CustomerTypes />, roles: ACC },
     { path: '/suppliers', title: 'Suppliers', element: <A.Parties kind="supplier" />, roles: ACC },
     { path: '/ledger', title: 'Ledger', element: <A.Ledger />, roles: ACC },
     { path: '/financials', title: 'Financial reports', element: <A.Financials />, roles: ACC },
+  ] },
+  { group: 'Trade', items: [
+    { path: '/sales', title: 'Sales', element: <T.Invoices kind="sales" />, roles: ACC },
+    { path: '/purchases', title: 'Purchases', element: <T.Invoices kind="purchases" />, roles: ACC },
+    { path: '/products', title: 'Products', element: <T.Products />, roles: ACC },
+    { path: '/product-masters', title: 'Brands, categories…', element: <T.ProductMasters />, roles: ACC },
+    { path: '/warehouses', title: 'Warehouses', element: <T.Warehouses />, roles: ACC },
+    { path: '/stock', title: 'Stock report', element: <T.StockReport />, roles: ACC },
+    { path: '/stock-docs', title: 'Transfer & damage', element: <T.StockDocs />, roles: ACC },
+    { path: '/trade-summary', title: 'Sales/purchase summary', element: <T.TradeSummary />, roles: ACC },
   ] },
   { group: 'Talent', items: [
     { path: '/jobs', title: 'Job openings', element: <M.Jobs />, roles: LEAD },

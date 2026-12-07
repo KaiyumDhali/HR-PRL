@@ -49,4 +49,6 @@ void instead of delete), ledger, trial balance, balance sheet, profit & loss, cu
 automatically), receivable / payable lists. Voucher numbers come from a locked sequence; system groups (cash, bank, receivable, payable)
 are found by key, not by hard-coded ids. No data from the samisa SQL dumps is imported.
 
-Still to come from samisa: products and stock, purchase / sales invoices, production, lift module.
+Trade (phase 2): products with brand / category / unit / colour / size masters, warehouses, stock ledger (never negative), purchase and sales invoices with partial returns and void, transfer and damage, stock report. Stock uses moving-average cost; every document posts balanced entries (inventory, COGS, sales, VAT, party). Credit limits are enforced.
+
+Still to come from samisa: orders and services, production, lift module.
