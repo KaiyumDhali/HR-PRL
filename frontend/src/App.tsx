@@ -12,6 +12,7 @@ import * as M from './pages/modules';
 import * as X from './pages/more';
 import * as A from './pages/accounting';
 import * as T from './pages/trade';
+import * as O from './pages/orders';
 
 const ALL: Role[] = ['admin', 'hr', 'manager', 'employee'];
 const ACC: Role[] = ['admin', 'accountant'];
@@ -64,12 +65,16 @@ const MENU: { group: string; items: Item[] }[] = [
   ] },
   { group: 'Trade', items: [
     { path: '/sales', title: 'Sales', element: <T.Invoices kind="sales" />, roles: ACC },
+    { path: '/sales-orders', title: 'Sales orders', element: <O.SalesOrders />, roles: ACC },
+    { path: '/order-summary', title: 'Open order demand', element: <O.OrderSummary />, roles: ACC },
     { path: '/purchases', title: 'Purchases', element: <T.Invoices kind="purchases" />, roles: ACC },
     { path: '/products', title: 'Products', element: <T.Products />, roles: ACC },
     { path: '/product-masters', title: 'Brands, categories…', element: <T.ProductMasters />, roles: ACC },
     { path: '/warehouses', title: 'Warehouses', element: <T.Warehouses />, roles: ACC },
     { path: '/stock', title: 'Stock report', element: <T.StockReport />, roles: ACC },
     { path: '/stock-docs', title: 'Transfer & damage', element: <T.StockDocs />, roles: ACC },
+    { path: '/services', title: 'Service & AMC', element: <O.Services />, roles: ACC },
+    { path: '/production-orders', title: 'Production orders', element: <O.ProductOrders />, roles: ACC },
     { path: '/trade-summary', title: 'Sales/purchase summary', element: <T.TradeSummary />, roles: ACC },
   ] },
   { group: 'Talent', items: [

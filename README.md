@@ -51,4 +51,6 @@ are found by key, not by hard-coded ids. No data from the samisa SQL dumps is im
 
 Trade (phase 2): products with brand / category / unit / colour / size masters, warehouses, stock ledger (never negative), purchase and sales invoices with partial returns and void, transfer and damage, stock report. Stock uses moving-average cost; every document posts balanced entries (inventory, COGS, sales, VAT, party). Credit limits are enforced.
 
-Still to come from samisa: orders and services, production, lift module.
+Orders and services (phase 3): sales orders (pending → approved → invoiced once, with open-demand vs stock report), service contracts with scheduled visits (warranty or AMC; a visit can bill parts as a normal sale), customer production orders (article, colours, size grid, images, status flow).
+
+Still to come from samisa: production (requisition, BOM, daily/final production, cost sheet), lift module.

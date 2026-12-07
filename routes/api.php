@@ -13,7 +13,10 @@ use App\Http\Controllers\DecisionController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ProductOrderController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\ResourceController;
@@ -149,6 +152,36 @@ Route::middleware('token')->group(function () {
         Route::post('stock-docs', [TradeController::class, 'stockDoc']);
         Route::get('reports/stock', [TradeController::class, 'stockReport']);
         Route::get('reports/summary/{kind}', [TradeController::class, 'summary'])->whereIn('kind', ['sales', 'purchases']);
+    });
+
+    Route::middleware('role:admin,accountant')->prefix('sales-orders')->group(function () {
+        Route::get('/', [OrderController::class, 'index']);
+        Route::get('summary', [OrderController::class, 'summary']);
+        Route::post('/', [OrderController::class, 'store']);
+        Route::get('{order}', [OrderController::class, 'show'])->whereNumber('order');
+        Route::put('{order}', [OrderController::class, 'update'])->whereNumber('order');
+        Route::post('{order}/approve', [OrderController::class, 'approve']);
+        Route::post('{order}/cancel', [OrderController::class, 'cancel']);
+        Route::post('{order}/invoice', [OrderController::class, 'invoice']);
+    });
+    Route::middleware('role:admin,accountant')->prefix('services')->group(function () {
+        Route::get('contracts', [ServiceController::class, 'contracts']);
+        Route::post('contracts', [ServiceController::class, 'storeContract']);
+        Route::get('contracts/{contract}', [ServiceController::class, 'contract']);
+        Route::delete('contracts/{contract}', [ServiceController::class, 'destroyContract']);
+        Route::get('visits', [ServiceController::class, 'visits']);
+        Route::post('visits/{visit}/complete', [ServiceController::class, 'complete']);
+        Route::post('visits/{visit}/reopen', [ServiceController::class, 'reopen']);
+    });
+    Route::middleware('role:admin,accountant')->prefix('product-orders')->group(function () {
+        Route::get('/', [ProductOrderController::class, 'index']);
+        Route::post('/', [ProductOrderController::class, 'store']);
+        Route::get('items/{item}/image', [ProductOrderController::class, 'image']);
+        Route::post('items/{item}/image', [ProductOrderController::class, 'uploadImage']);
+        Route::get('{order}', [ProductOrderController::class, 'show'])->whereNumber('order');
+        Route::put('{order}', [ProductOrderController::class, 'update'])->whereNumber('order');
+        Route::post('{order}/status', [ProductOrderController::class, 'status']);
+        Route::delete('{order}', [ProductOrderController::class, 'destroy'])->whereNumber('order');
     });
 
     Route::middleware('role:admin')->group(function () {
