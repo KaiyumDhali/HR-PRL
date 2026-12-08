@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import CrudPage from '../CrudPage';
 import { api, type Row } from '../api';
 import { Badge, Field, Header, Modal, Pager, Table, money, today, useAction, useLoad } from '../ui';
@@ -86,6 +86,11 @@ function InvoiceForm({ kind, onClose, onSaved }: { kind: 'sales' | 'purchases'; 
   const warehouses = useLoad<{ data: Row[] }>('warehouses?per_page=500');
   const products = useLoad<{ data: Row[] }>('trade/products?active=1&per_page=500');
   const [head, setHead] = useState({ date: today(), party_id: '', warehouse_id: '', discount: '', vat_rate: '', paid: '', cash_account_id: '', narration: '' });
+  const company = useLoad<Row>(sale ? 'company' : null);
+  useEffect(() => {
+    const rate = company.data?.default_vat_rate;
+    if (rate) setHead((h) => (h.vat_rate === '' ? { ...h, vat_rate: String(rate) } : h));
+  }, [company.data]);
   const [lines, setLines] = useState<Line[]>([{ product_id: '', qty: '1', rate: '' }]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);

@@ -210,7 +210,7 @@ export function Financials() {
   const { data, error } = useLoad<Row>(`accounting/reports/${tab}?${q}`);
   const side = (title: string, groups: Row[] = [], total: number) => (
     <div className="card"><h3>{title}</h3>
-      {groups.map((g) => <div key={g.group}><b>{g.group}</b>{g.items.map((i: Row) => <div key={i.name} className="row-between"><span>{i.name}</span><span>{money(i.amount)}</span></div>)}</div>)}
+      {groups.map((g) => <div key={g.group}>{g.group !== title && <b>{g.group}</b>}{g.items.map((i: Row) => <div key={i.name} className="row-between"><span>{i.name}</span><span>{money(i.amount)}</span></div>)}</div>)}
       <div className="row-between"><b>Total</b><b>{money(total)}</b></div></div>
   );
   return (

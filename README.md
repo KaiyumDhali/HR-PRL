@@ -58,3 +58,14 @@ Production (phase 4): recipes (BOM), production batches (requisition → admin a
 Lift service (phase 5): lifts, AMC contracts (cycle billing with a prorated last period, scheduled visits, no overlapping contracts for the same lift), service jobs with parts (parts leave stock at average cost, billable or not), job and contract bills, payments, bill cancellation by voiding. Everything posts to the same books (service income, COGS, inventory).
 
 Still to come from samisa: backup and system pieces, notifications, company settings.
+
+## System (phase 6)
+
+- **Company details** (Settings): name, address, phone, email, VAT/BIN, TIN, default VAT % (pre-fills new sales), invoice footer.
+- **Notifications** (bell in the top bar): worked out live from the data for each role, e.g. leave and attendance requests (admin/HR), batches and orders waiting for approval (admin), overdue service visits and lift jobs, contracts ending soon, unbilled jobs, unpaid bills and low stock (accounts).
+- **Backups** (admin): `Back up now`, download, delete. `php artisan db:backup` runs every night at 02:00 (needs the Laravel scheduler: `* * * * * php artisan schedule:run`) and keeps the last 14. SQLite uses a consistent `VACUUM INTO` copy; MySQL/PostgreSQL call `mysqldump`/`pg_dump`, which must be installed on the server. Passwords go through the environment, never the command line.
+
+## Samisa gaps worth knowing
+
+- The samisa repo has a database password and a Windows path written into `DownloaddbController.php` and its SQL dumps are public. Change that password and rotate any real secrets.
+- Not ported: PDF printing, per-feature permission matrix (replaced by roles), employee ledger.

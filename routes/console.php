@@ -23,3 +23,12 @@ Artisan::command('hr:apply-separations', function () {
 })->purpose('Close accounts of employees who have left');
 
 Schedule::command('hr:apply-separations')->daily();
+
+Artisan::command('db:backup {--keep=14 : How many backups to keep}', function () {
+    $svc = app(\App\Services\BackupService::class);
+    $name = $svc->create();
+    $removed = $svc->prune(max((int) $this->option('keep'), 1));
+    $this->info("Backup $name written; $removed old backup(s) removed.");
+})->purpose('Write a database backup and prune old ones');
+
+Schedule::command('db:backup')->dailyAt('02:00');

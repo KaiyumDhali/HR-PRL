@@ -13,6 +13,12 @@ class Settings
     public const DEFAULTS = [
         'company_name' => 'My Company Ltd.',
         'company_address' => 'Dhaka, Bangladesh',
+        'company_phone' => '',
+        'company_email' => '',
+        'vat_reg_no' => '',
+        'tin_no' => '',
+        'default_vat_rate' => 0,
+        'invoice_footer' => '',
         'currency' => 'BDT',
         'weekend_days' => [5], // 0 = Sunday ... 5 = Friday
         'overtime_multiplier' => 2,

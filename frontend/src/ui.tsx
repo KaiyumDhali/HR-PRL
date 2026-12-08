@@ -10,18 +10,20 @@ export const Badge = ({ value }: { value: string }) => <span className={`badge $
 
 /** Load data and expose reload / error state. Stale responses are ignored. */
 export function useLoad<T>(path: string | null) {
-  const [data, setData] = useState<T>();
+  const [loaded, setLoaded] = useState<{ path: string; data: T }>();
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!path) return;
     let live = true;
     setError('');
-    api.get<T>(path).then((d) => live && setData(d)).catch((e: Error) => live && setError(e.message));
+    api.get<T>(path).then((d) => live && setLoaded({ path, data: d })).catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
   }, [path, tick]);
+  // Data of another path (a stale answer) is never handed out under this one.
+  const data = loaded && loaded.path === path ? loaded.data : undefined;
   return { data, error, reload: useCallback(() => setTick((t) => t + 1), []) };
 }
 

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AiController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AttendanceRequestController;
 use App\Http\Controllers\LateLeaveController;
 use App\Http\Controllers\LeaveEntitlementController;
@@ -226,6 +228,16 @@ Route::middleware('token')->group(function () {
         Route::get('bills/{bill}', [LiftController::class, 'bill']);
         Route::post('bills/{bill}/pay', [LiftController::class, 'payBill']);
         Route::post('bills/{bill}/cancel', [LiftController::class, 'cancelBill']);
+    });
+
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::get('company', [DashboardController::class, 'company'])->middleware('role:admin,accountant,hr,manager');
+
+    Route::middleware('role:admin')->prefix('backups')->group(function () {
+        Route::get('/', [BackupController::class, 'index']);
+        Route::post('/', [BackupController::class, 'store']);
+        Route::get('{name}', [BackupController::class, 'download']);
+        Route::delete('{name}', [BackupController::class, 'destroy']);
     });
 
     Route::middleware('role:admin')->group(function () {

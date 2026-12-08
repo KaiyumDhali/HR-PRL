@@ -82,6 +82,12 @@ function SettingsForm({ initial }: { initial: Row }) {
       <form className="form card" onSubmit={save}>
         {input('company_name', 'Company name', 'text')}
         {input('company_address', 'Company address', 'text')}
+        {input('company_phone', 'Company phone', 'text')}
+        {input('company_email', 'Company email', 'email')}
+        {input('vat_reg_no', 'VAT / BIN number', 'text')}
+        {input('tin_no', 'TIN', 'text')}
+        {input('default_vat_rate', 'Default VAT % on sales')}
+        {input('invoice_footer', 'Invoice footer note', 'text')}
         {input('currency', 'Currency', 'text')}
         {input('overtime_multiplier', 'Overtime multiplier')}
         {input('monthly_work_hours', 'Monthly work hours (overtime rate)')}
@@ -153,6 +159,29 @@ export function Account() {
           onSubmit={async (v) => { await api.post('password', v); setDone((n) => n + 1); }}
         />
       </div>
+    </>
+  );
+}
+
+export function Backups() {
+  const { data, error, reload } = useLoad<{ data: Row[] }>('backups');
+  const { run, notice, busy } = useAction();
+  const size = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(Math.round(n / 1024), 1)} KB`);
+  return (
+    <>
+      <Header title="Database backups"><button disabled={busy} onClick={() => run(() => api.post('backups'), 'Backup created.').then(reload)}>{busy ? 'Working…' : 'Back up now'}</button></Header>
+      {notice}{error && <div className="notice error">{error}</div>}
+      <p className="muted">A backup also runs every night at 02:00 and the last 14 are kept. Backups hold all company data: store downloaded copies safely.</p>
+      <Table
+        columns={[{ key: 'name', title: 'File' }, { key: 'created', title: 'Created' }, { key: 'size', title: 'Size', num: true, render: (r) => size(r.size) }]}
+        rows={data?.data.map((r) => ({ ...r, id: r.name }))}
+        actions={(r) => (
+          <>
+            <button className="ghost" onClick={() => api.download(`backups/${r.name}`, r.name)}>Download</button>
+            <button className="ghost danger" onClick={() => window.confirm('Delete this backup?') && run(() => api.del(`backups/${r.name}`), 'Deleted.').then(reload)}>Delete</button>
+          </>
+        )}
+      />
     </>
   );
 }

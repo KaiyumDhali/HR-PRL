@@ -89,6 +89,12 @@ class DashboardController extends Controller
         return AuditLog::with('user:id,name')->orderByDesc('id')->paginate($this->perPage($request));
     }
 
+    /** Company details for invoices; readable by the accounts team. */
+    public function company()
+    {
+        return collect(Settings::all())->only(['company_name', 'company_address', 'company_phone', 'company_email', 'vat_reg_no', 'tin_no', 'default_vat_rate', 'invoice_footer', 'currency'])->all();
+    }
+
     public function settings()
     {
         return Settings::all();
@@ -99,6 +105,12 @@ class DashboardController extends Controller
         $data = $request->validate([
             'company_name' => 'required|string|max:150',
             'company_address' => 'nullable|string|max:300',
+            'company_phone' => 'nullable|string|max:40',
+            'company_email' => 'nullable|email|max:150',
+            'vat_reg_no' => 'nullable|string|max:60',
+            'tin_no' => 'nullable|string|max:60',
+            'default_vat_rate' => 'required|numeric|between:0,100',
+            'invoice_footer' => 'nullable|string|max:500',
             'currency' => 'required|string|max:8',
             'weekend_days' => 'present|array|max:6',
             'weekend_days.*' => 'integer|between:0,6',

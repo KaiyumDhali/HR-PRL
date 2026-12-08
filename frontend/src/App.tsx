@@ -7,7 +7,7 @@ import Attendance from './pages/Attendance';
 import Dashboard from './pages/Dashboard';
 import Leaves from './pages/Leaves';
 import { MyPayslips, PayrollRun, PayrollRuns, Payslip } from './pages/Payroll';
-import { Account, Reports, Settings } from './pages/admin';
+import { Account, Backups, Reports, Settings } from './pages/admin';
 import * as M from './pages/modules';
 import * as X from './pages/more';
 import * as A from './pages/accounting';
@@ -104,6 +104,7 @@ const MENU: { group: string; items: Item[] }[] = [
     { path: '/reports', title: 'Reports', element: <Reports />, roles: LEAD },
     { path: '/users', title: 'Users', element: <M.Users />, roles: ['admin'] },
     { path: '/settings', title: 'Settings', element: <Settings />, roles: ['admin'] },
+    { path: '/backups', title: 'Backups', element: <Backups />, roles: ['admin'] },
     { path: '/audit', title: 'Audit log', element: <M.AuditLogs />, roles: ['admin'] },
   ] },
 ];
@@ -134,6 +135,28 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
         <button>Sign in</button>
       </form>
     </main>
+  );
+}
+
+function Bell() {
+  const [n, setN] = useState<{ total: number; items: { title: string; count: number; link: string; level: string }[] }>();
+  const [open, setOpen] = useState(false);
+  const load = () => api.get<{ total: number; items: { title: string; count: number; link: string; level: string }[] }>('notifications').then(setN).catch(() => {});
+  useEffect(() => {
+    load();
+    const t = window.setInterval(load, 120000);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <div className="bell">
+      <button className="ghost" aria-label={`Notifications (${n?.total ?? 0})`} onClick={() => { setOpen((o) => !o); load(); }}>🔔{n && n.total > 0 ? <b> {n.total}</b> : null}</button>
+      {open && (
+        <div className="card bell-panel" role="menu">
+          {n && n.items.length === 0 && <p className="muted">Nothing needs your attention.</p>}
+          {n?.items.map((i) => <NavLink key={i.title} to={i.link} onClick={() => setOpen(false)} className="row-between"><span>{i.title}</span><b className={i.level === 'warning' ? 'error-text' : ''}>{i.count}</b></NavLink>)}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -176,6 +199,7 @@ export default function App() {
           <div className="topbar">
             <button className="ghost menu-button" onClick={() => setMenuOpen((o) => !o)}>☰ Menu</button>
             <span className="grow" />
+            <Bell />
             <NavLink to="/account">{user.name} ({user.role})</NavLink>
             <button className="ghost" onClick={logout}>Sign out</button>
           </div>
